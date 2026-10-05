@@ -1,0 +1,380 @@
+---
+- PathName: "\"C:\\Program Files (x86)\\Realtek\\Audio\\SetupAfterRebootService.exe\""
+  :recommended_StartMode: Manual
+  # Исторически кривые инсталляторы, часто не проходят процедуру подписания через EV-сертификаты. Нужен только для того, чтобы доустановить/применить какие-то настройки аудио после перезагрузки.
+- DisplayName: "AllJoyn Router Service"
+  :recommended_StartMode: Disabled
+  # IoT-протокол AllJoyn. На ПК не нужен, это наследие попыток MS сделать "умный дом".
+- DisplayName: "Application Layer Gateway Service"
+  :recommended_StartMode: Disabled
+  # Application Layer Gateway. Нужен для legacy NAT traversal (старые FTP/SIP). Современный роутер и ОС справляются сами.
+- DisplayName: "AMD Crash Defender Service"
+  :recommended_StartMode: Auto
+  # Следит за стабильностью драйвера GPU. Оставляем, чтобы избежать BSOD при отвале видеодрайвера в играх.
+- DisplayName: "AMD External Events Utility"
+  :recommended_StartMode: Auto
+  # Обрабатывает хоткеи оверлея AMD (ReLive/Adrenalin).
+- DisplayName: "Application Identity"
+  :recommended_StartMode: Disabled
+  # Это нужно только для AppLocker (корпоративные политики блокировки запуска программ).
+- DisplayName: "Application Information"
+  :recommended_StartMode: Manual
+  # Core. Отвечает за UAC (запрос прав администратора).
+- DisplayName: "Application Management"
+  :recommended_StartMode: Manual
+  # Установка софта через Group Policy. В домашней сети не используется.
+- DisplayName: "App Readiness"
+  :recommended_StartMode: Manual
+  # Готовит UWP-приложения при первом входе.
+- DisplayName: "AppX Deployment Service (AppXSVC)"
+  :recommended_StartMode: Manual
+  # Инфраструктура Инфраструктура UWP. Нужна для установки/обновления игры и её зависимостей.
+- DisplayName: "AssignedAccessManager Service"
+  :recommended_StartMode: Disabled
+  # Режим киоска (когда ПК заблокирован на запуск одного приложения). Тебе не нужно.
+- DisplayName: "Windows Audio Endpoint Builder"
+  :recommended_StartMode: Auto
+  # Core. Управление аудио-устройствами. Отключение = нет звука.
+- DisplayName: "Windows Audio"
+  :recommended_StartMode: Auto
+  # Core. Звуковой движок Windows.
+- DisplayName: "Cellular Time"
+  :recommended_StartMode: Disabled
+  # Синхронизация времени по сотовым сетям (NITZ). На десктопе бесполезно.
+- DisplayName: "ActiveX Installer (AxInstSV)"
+  :recommended_StartMode: Disabled
+  # Это установщик ActiveX элементов из интернета. Технология мертва со времен Internet Explorer.
+- DisplayName: "BitLocker Drive Encryption Service"
+  :recommended_StartMode: Manual
+  # Если ты не шифруешь диски (на игровом ПК это обычно снижает производительность SSD), оставь в Manual.
+- DisplayName: "Base Filtering Engine"
+  :recommended_StartMode: Auto
+  # Core. Base Filtering Engine. Ядро файрвола и IPsec. Не трогать.
+- DisplayName: "Background Intelligent Transfer Service"
+  :recommended_StartMode: Manual
+  # Если ты поставишь Disabled, ты сломаешь Windows Update (даже ручное нажатие «Проверить обновления» в настройках выдаст ошибку), а также обновление некоторых игр и софта, которые используют системный API для фоновых закачек.
+- DisplayName: "Background Tasks Infrastructure Service"
+  # Core. Инфраструктура фоновых задач. Системный компонент.
+- DisplayName: "Bluetooth Audio Gateway Service"
+  :recommended_StartMode: Manual
+  # Bluetooth Audio Gateway для BT-наушников/колонок.
+- DisplayName: "AVCTP service"
+  :recommended_StartMode: Manual
+  # Тоже для Bluetooth.
+- DisplayName: "Bluetooth Support Service"
+  :recommended_StartMode: Manual
+  # Служба поддержки Bluetooth.
+- DisplayName: "Capability Access Manager Service"
+  :recommended_StartMode: Disabled
+  # Можно отключить, если не используешь веб-камеру/микрофон в Minecraft для голосового чата.
+- DisplayName: "Connected Devices Platform Service"
+  :recommended_StartMode: Disabled
+  # Connected Devices Platform. Синхронизация буфера обмена и уведомлений с телефоном.
+- DisplayName: "Certificate Propagation"
+  :recommended_StartMode: Disabled
+  # Распространение сертификатов со смарт-карт. В домашних условиях не нужно.
+- DisplayName: "Client License Service (ClipSVC)"
+  :recommended_StartMode: Manual
+  # Если ставишь софт через Add-AppxPackage (например, Windows Terminal, PowerToys или выкачанные MSIX-пакеты), этот сервис проверяет их цифровые подписи и лицензии. Если задизаблить, установка упадет с ошибкой лицензирования. В режиме Manual он просыпается только на секунду в момент установки или первого запуска такого пакета.
+- DisplayName: "Microsoft Cloud Identity Service"
+  :recommended_StartMode: Disabled
+  # Интеграция с Entra ID (Azure AD).
+- DisplayName: "COM+ System Application"
+  :recommended_StartMode: Disabled
+  # COM+ System Application. Legacy-инфраструктура для старых корпоративных приложений.
+- DisplayName: "CoreMessaging"
+  :recommended_StartMode: Auto
+  # Core. Системный обмен сообщениями между компонентами UI.
+- DisplayName: "Cryptographic Services"
+  :recommended_StartMode: Auto
+  # Core. Криптографические службы, проверка подписей, корневые сертификаты. Без него не откроется HTTPS и не встанет софт.
+- DisplayName: "DCOM Server Process Launcher"
+  :recommended_StartMode: Auto
+  # Core. Запуск COM/DCOM серверов. Критично для работы ОС.
+- DisplayName: "Optimize drives"
+  :recommended_StartMode: Manual
+  # Оптимизация дисков (TRIM для SSD). Оставляем в Manual, система сама запустит его по расписанию.
+- DisplayName: "Device Association Service"
+  :recommended_StartMode: Manual
+  # Сопряжение устройств (Bluetooth, принтеры).
+- DisplayName: "Device Install Service"
+  :recommended_StartMode: Manual
+  # Core. Установка устройств (PnP).
+- DisplayName: "DevQuery Background Discovery Broker"
+  :recommended_StartMode: Manual
+  # Фоновое обнаружение устройств.
+- DisplayName: "DHCP Client"
+  :recommended_StartMode: Auto
+  # Core. Получение IP-адреса от роутера.
+- DisplayName: "Microsoft (R) Diagnostics Hub Standard Collector Service"
+  :recommended_StartMode: Disabled
+  # Используется Visual Studio для профилирования кода.
+- DisplayName: "Diagnostic Execution Service"
+  :recommended_StartMode: Disabled
+  # По факту в 95% случаев они либо говорят «проблем не найдено», либо применяют кривые твики реестра, которые потом мешают.
+- DisplayName: "Connected User Experiences and Telemetry"
+  :recommended_StartMode: Disabled
+  # Телеметрия. Главный шпион MS (Connected User Experiences). Рубить под корень.
+- DisplayName: "Disc Soft Ultra Bus Service"
+  :recommended_StartMode: Manual
+  # DAEMON Tools. Служба виртуальных приводов. Переводи в Manual, чтобы не висела в памяти. Стартует, когда ты открываешь саму программу.
+- DisplayName: "Display Policy Service"
+  :recommended_StartMode: Auto
+  # Управление политиками дисплеев (подключение мониторов).
+- DisplayName: "Display Enhancement Service"
+  :recommended_StartMode: Disabled
+  # Управление яркостью (в основном для ноутбуков/планшетов).
+- DisplayName: "Device Management Enrollment Service"
+  :recommended_StartMode: Disabled
+  # Регистрация в MDM (Mobile Device Management). Корпоративная штука.
+- DisplayName: "Device Management Wireless Application Protocol (WAP) Push message Routing Service"
+  :recommended_StartMode: Disabled
+  # Телеметрия. WAP Push маршрутизация. Работает в связке с DiagTrack. Рубить.
+- DisplayName: "DNS Client"
+  :recommended_StartMode: Auto
+  # Core. Кэш DNS. Отключение приведет к задержкам при открытии любых сайтов.
+- DisplayName: "Delivery Optimization"
+  :recommended_StartMode: Disabled
+  # P2P-раздача обновлений Windows на другие ПК. Жрет исходящий канал и диск.
+- DisplayName: "Wired AutoConfig"
+  :recommended_StartMode: Disabled
+  # Wired AutoConfig (802.1X). Нужен только в корпоративных сетях с авторизацией по порту.
+- DisplayName: "Diagnostic Policy Service"
+  :recommended_StartMode: Disabled
+  # Это фоновый движок, который постоянно мониторит систему, чтобы найти проблему и вызвать diagsvc. Он известен тем, что вызывает скачки I/O и спамит в Event Viewer мусорными предупреждениями.
+- DisplayName: "Device Setup Manager"
+  :recommended_StartMode: Manual
+  # Автоматическая загрузка драйверов и иконок для новых устройств.
+- DisplayName: "Data Sharing Service"
+  :recommended_StartMode: Disabled
+  # Можно отключить, если не используешь другие UWP-приложения для обмена данными с Minecraft.
+- DisplayName: "Data Usage"
+  :recommended_StartMode: Disabled
+  # Учет трафика и определение "лимитных" подключений.
+- DisplayName: "Extensible Authentication Protocol"
+  :recommended_StartMode: Manual
+  # Для корпоративных Wi-Fi/VPN.
+- DisplayName: "EasyAntiCheat"
+  :recommended_StartMode: Manual
+  # Работает в Manual, игры сами его запускают при старте.
+- DisplayName: "Easy Anti-Cheat (Epic Online Services)"
+  :recommended_StartMode: Manual
+  # Работает в Manual, игры сами его запускают при старте.
+- DisplayName: "Microsoft Edge Update Service (edgeupdate)"
+  :recommended_StartMode: Disabled
+  # Жрет ресурсы. Edge обновится при ручном запуске.
+- DisplayName: "Microsoft Edge Update Service (edgeupdatem)"
+  :recommended_StartMode: Disabled
+  # Фоновая обновлялка Edge (дополнительная).
+- DisplayName: "Encrypting File System (EFS)"
+  :recommended_StartMode: Manual
+  # Шифрование на уровне NTFS. Если не используешь шифрование папок — Manual.
+- DisplayName: "Embedded Mode"
+  :recommended_StartMode: Disabled
+  # Фоновые приложения для IoT/Embedded сценариев.
+- DisplayName: "Enterprise App Management Service"
+  :recommended_StartMode: Disabled
+  # Управление корпоративными приложениями.
+- DisplayName: "Epic Games Updater"
+  :recommended_StartMode: Manual
+  # Обновлятор Epic Games. Пусть висит в Manual, EGS сам его разбудит при запуске.
+- DisplayName: "Epic Online Services"
+  :recommended_StartMode: Manual
+  # Инфраструктура EOS (мультиплеер, ачивки в играх Epic/Steam). Запускается играми по требованию.
+- DisplayName: "Windows Event Log"
+  :recommended_StartMode: Auto
+  # Журнал событий Windows. Нужен для диагностики и работы многих системных компонентов.
+- DisplayName: "COM+ Event System"
+  :recommended_StartMode: Auto
+  # Системные уведомления.
+- DisplayName: "Fax"
+  :recommended_StartMode: Disabled
+- DisplayName: "Function Discovery Provider Host"
+  :recommended_StartMode: Disabled
+  # Обнаружение сетевых устройств. Нужен для того, чтобы в Проводнике в разделе «Сеть» появлялись иконки других ПК, принтеров, NAS и умных телевизоров (через протоколы UPnP/SSDP). Сам факт подключения к Wi-Fi роутеру, получение IP-адреса и доступ в интернет обеспечиваются сервисами Dhcp, NlaSvc и Dnscache.
+- DisplayName: "Function Discovery Resource Publication"
+  :recommended_StartMode: Disabled
+  # Публикация твоего ПК в локальной сети.
+- DisplayName: "Windows Font Cache Service"
+  :recommended_StartMode: Auto
+  # Кэш шрифтов. Ускоряет отрисовку текста в UI и играх.
+- DisplayName: "Windows Presentation Foundation Font Cache 3.0.0.0"
+  :recommended_StartMode: Manual
+  # Специфичный кэш шрифтов только для старых .NET WPF-приложений.
+- DisplayName: "Windows Camera Frame Server"
+  :recommended_StartMode: Manual
+  # Доступ к веб-камере.
+- DisplayName: "Google Chrome Elevation Service (GoogleChromeElevationService)"
+  :recommended_StartMode: Disabled
+  # Позволяет Chrome выполнять админские действия.
+- Name: "GoogleUpdaterInternalService152.0.7933.0"
+  :recommended_StartMode: Disabled
+  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
+- Name: "GoogleUpdaterService152.0.7933.0"
+  :recommended_StartMode: Disabled
+  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
+- DisplayName: "Group Policy Client"
+  :recommended_StartMode: Auto
+  # Применяет локальные политики (в т.ч. твои твики реестра).
+- DisplayName: "GraphicsPerfSvc"
+  :recommended_StartMode: Manual
+  # Мониторинг производительности графики. Нужен только при глубоком профилировании GPU.
+- DisplayName: "Human Interface Device Service"
+  :recommended_StartMode: Manual
+  # Отвечает за макросы, дополнительные кнопки на мышах/клавиатурах и мультимедиа-клавиши.
+- DisplayName: "HV Host Service"
+  :recommended_StartMode: Manual
+  # Hyper-V. Если используешь WSL2 или Docker — оставь Manual.
+- DisplayName: "Windows Mobile Hotspot Service"
+  :recommended_StartMode: Disabled
+  # Мобильный хот-спот (раздача интернета).
+- DisplayName: "IKE and AuthIP IPsec Keying Modules"
+  :recommended_StartMode: Manual
+  # IPsec Keying. Для VPN и защищенных корпоративных туннелей.
+- DisplayName: "Microsoft Store Install Service"
+  :recommended_StartMode: Manual
+  # Установка обновлений из Store. Без него Minecraft не сможет обновляться автоматически.
+- DisplayName: "IP Helper"
+  :recommended_StartMode: Disabled
+  # Teredo (IPv6 туннели). Нужен только для Realms и P2P-соединений с друзьями через Xbox-сеть.
+- DisplayName: "IP Translation Configuration Service"
+  :recommended_StartMode: Disabled
+  # Трансляция IPv4 в IPv6 (NAT64). Нужно в специфичных мобильных или корпоративных сетях.
+- DisplayName: "CNG Key Isolation"
+  :recommended_StartMode: Manual
+  # Это не только про PIN и TPM-чип на материнке, это про работу с TPM и криптографией в целом (SSL/TLS, подписи драйверов, EFS). Отключение может сломать HTTPS в браузерах или установку софта.
+- DisplayName: "KtmRm for Distributed Transaction Coordinator"
+  :recommended_StartMode: Disabled
+  # Координатор распределенных транзакций для баз данных. Нужен, если ты поднимаешь локальный MS SQL Server в enterprise-кластере.
+- Name: "LanmanServer"
+  :recommended_StartMode: Auto
+  # SMB Server. Критичен для WSL2 (доступ к файлам Windows из Linux через \\wsl$) и шаринга папок по локалке.
+- Name: "LanmanWorkstation"
+  :recommended_StartMode: Auto
+  # SMB Client. Позволяет тебе заходить на сетевые папки и NAS.
+- DisplayName: "Geolocation Service"
+  :recommended_StartMode: Disabled
+  # Служба геолокации (отслеживание местоположения ПК по Wi-Fi сетям).
+- DisplayName: "Windows License Manager Service"
+  :recommended_StartMode: Manual
+  # Как и ClipSVC, это про лицензии UWP/Store приложений. Оставь в Manual, чтобы не ломать редкие MSIX-пакеты.
+- DisplayName: "Link-Layer Topology Discovery Mapper"
+  :recommended_StartMode: Disabled
+  # Link-Layer Topology Discovery. Построение карты сети.
+- DisplayName: "TCP/IP NetBIOS Helper"
+  :recommended_StartMode: Disabled
+  # Это legacy-разрешение NetBIOS имен (когда компы в сети видят друг друга по именам типа \\MY-NAS, а не по IP). Современные сети используют DNS. Если у тебя нет парка принтеров из 2005 года или старого NAS, отключай.
+- DisplayName: "Local Session Manager"
+  :recommended_StartMode: Auto
+  # Управление сессиями пользователей.
+- DisplayName: "Language Experience Service"
+  :recommended_StartMode: Manual
+  # Языковые пакеты.
+- DisplayName: "Downloaded Maps Manager"
+  :recommended_StartMode: Disabled
+  # Загруженные офлайн-карты Windows.
+- DisplayName: "McpManagementService"
+  :recommended_StartMode: Disabled
+  # Заглушка для корпоративного MDM (Intune). На домашнем ПК не имеет кода для выполнения.
+- DisplayName: "Microsoft Defender Core Service"
+  :recommended_StartMode: Auto
+  # Если используешь Defender — Auto. Если стоит сторонний AV — Disabled.
+- DisplayName: "Microsoft Edge Elevation Service (MicrosoftEdgeElevationService)"
+  :recommended_StartMode: Disabled
+  # Админские привилегии для Edge.
+- DisplayName: "Windows Mixed Reality OpenXR Service"
+  :recommended_StartMode: Disabled
+  # Нужно только если у тебя VR-шлем от Microsoft.
+- DisplayName: "Windows Defender Firewall"
+  :recommended_StartMode: Auto
+  # Ядро сетевой защиты.
+- DisplayName: "Microsoft iSCSI Initiator Service"
+  :recommended_StartMode: Disabled
+  # Нужно только для подключения к SAN-хранилищам в датацентрах.
+- DisplayName: "Windows Installer"
+  :recommended_StartMode: Manual
+  # MSI. Запускается по требованию при установке программ.
+- DisplayName: "Natural Authentication"
+  :recommended_StartMode: Disabled
+  # Dynamic Lock (блокировка ПК при удалении телефона по BT). Корпоративная/ноутбучная фича.
+- DisplayName: "Network Connectivity Assistant"
+  :recommended_StartMode: Disabled
+  # DirectAccess (корпоративные туннели).
+- DisplayName: "Network Connection Broker"
+  :recommended_StartMode: Disabled
+  # Нужен для фоновых пуш-уведомлений. Minecraft должен работать и без него, но уведомления о приглашениях могут не приходить.
+- DisplayName: "Network Connected Devices Auto-Setup"
+  :recommended_StartMode: Manual
+  # Автонастройка сетевых устройств.
+- DisplayName: "Netlogon"
+  :recommended_StartMode: Disabled
+  # Netlogon нужен только если твой ПК введен в Active Directory (корпоративный домен). Для домашнего ПК в рабочей группе (Workgroup) этот сервис не делает абсолютно ничего.
+- DisplayName: "Network Connections"
+  :recommended_StartMode: Manual
+  # Core. Сетевые подключения (UI и базовая логика).
+- DisplayName: "Network List Service"
+  :recommended_StartMode: Manual
+  # Определяет, к какой сети ты подключен (Дом/Работа/Публичная).
+- DisplayName: "Network Setup Service"
+  :recommended_StartMode: Manual
+  # Установка сетевых драйверов.
+- DisplayName: "Microsoft Passport Container"
+  :recommended_StartMode: Disabled
+  # Контейнер Windows Hello (PIN-код, FaceID). Контейнер для PIN/Windows Hello. Безопасно отключить, если нет PIN.
+- DisplayName: "Microsoft Passport"
+  :recommended_StartMode: Disabled
+  # Отвечает за PIN и Windows Hello.
+- DisplayName: "Network Location Awareness"
+  :recommended_StartMode: Auto
+  # Определяет профиль сети для файрвола.
+- DisplayName: "Network Store Interface Service"
+  :recommended_StartMode: Auto
+  # Без него отвалится сеть.
+- DisplayName: "NoMachine Device Server"
+  :recommended_StartMode: Manual
+  # Manual — стартует только когда ты подключаешься.
+- DisplayName: "Peer Networking Identity Manager"
+  :recommended_StartMode: Disabled
+  # Мертвая технология P2P от MS.
+- DisplayName: "Peer Networking Grouping"
+  :recommended_StartMode: Disabled
+  # Мертвая технология (HomeGroup).
+- DisplayName: "Program Compatibility Assistant Service"
+  :recommended_StartMode: Disabled
+  # Часто молча навешивает "шиммы" совместимости на старые игры, что вызывает инпут-лаг и проблемы с полноэкранным режимом.
+- DisplayName: "BranchCache"
+  :recommended_StartMode: Disabled
+  # BranchCache. Корпоративный кэш контента.
+- DisplayName: "Windows Perception Simulation Service"
+  :recommended_StartMode: Disabled
+  # Симуляция восприятия для HoloLens/VR разработки.
+- DisplayName: "Performance Counter DLL Host"
+  :recommended_StartMode: Manual
+  # Хост 32-битных счетчиков производительности.
+- DisplayName: "Phone Service"
+  :recommended_StartMode: Disabled
+  # Служба телефонии (софтфоны, модемы).
+- DisplayName: "Performance Logs & Alerts"
+  :recommended_StartMode: Manual
+  # Системный мониторинг.
+- DisplayName: "Plug and Play"
+  :recommended_StartMode: Manual
+  # Core. Plug and Play. Обнаружение железа.
+- DisplayName: "Peer Name Resolution Protocol"
+  :recommended_StartMode: Disabled
+  # Протокол, разработанный компанией Microsoft, применяющийся в одноранговой компьютерной сети с целью обращения к узлам сети по имени узла, которое связано с адресом IPv6.
+- DisplayName: "PNRP Machine Name Publication Service"
+  :recommended_StartMode: Disabled
+  # Публикация PNRP.
+- DisplayName: "IPsec Policy Agent"
+  :recommended_StartMode: Manual
+  # Нужен, если ты подключаешься к корпоративному VPN, который требует жесткого IPsec шифрования на уровне ОС. Для обычного домашнего использования и стандартных VPN (Wireguard, OpenVPN, Tailscale) не нужен.
+- DisplayName: "Power"
+  :recommended_StartMode: Auto
+  # Core. Управление питанием (спящий режим, схемы питания).
+- DisplayName: "Printer Extensions and Notifications"
+  :recommended_StartMode: Disabled
+  # Всплывающие уведомления от физических сетевых принтеров («Заканчивается тонер»).
+- DisplayName: "User Profile Service"
+  :recommended_StartMode: Auto
+  # Core. User Profile Service. Загружает твой профиль (реестр, папки) при логине.

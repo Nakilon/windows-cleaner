@@ -77,14 +77,15 @@ module WindowsCleaner
         @process_count = executor.execute_powershell "(Get-Process).Count"
         @used_ram = executor.execute_powershell "$os = Get-CimInstance Win32_OperatingSystem; [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB, 2).ToString([Globalization.CultureInfo]::InvariantCulture)"
 
-        @services = ::JSON.parse(
-          executor.execute_powershell <<~PS
-            @(
+        @services = ::JSON.parse(Base64.strict_decode64(
+          executor.execute_powershell(<<~PS).gsub(/\s+/, "")
+            $json = @(
               Get-CimInstance Win32_Service |
               Select-Object Name, DisplayName, State, StartMode, DelayedAutoStart, StartName, PathName, Description, Dependencies, DependentServices
             ) | ConvertTo-Json -Depth 100
+            [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
           PS
-        ).map{ |_| Service.new _, executor }.tap do |_|
+        )).map{ |_| Service.new _, executor }.tap do |_|
           fail if _.map{ |_| _["Name"] }.uniq!
           fail if _.map{ |_| _["DisplayName"] }.uniq!
         end.reject{ |_| "Disabled" == _["StartMode"] }

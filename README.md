@@ -1,3 +1,20 @@
+### Example results
+
+```none
+services to be switched to Disabled: 104
+running services: 92, processes: 141, used RAM: 4.72 GB
+```
+after running the program:
+```
+services to be switched to Disabled: 18
+running services: 73, processes: 125, used RAM: 4.69 GB
+```
+after reboot:
+```
+services to be switched to Disabled: 7
+running services: 68, processes: 117, used RAM: 4.1 GB
+```
+
 ### Modes
 
 #### Local

@@ -205,15 +205,6 @@
 - DisplayName: "Windows Camera Frame Server"
   :recommended_StartMode: Manual
   # Доступ к веб-камере.
-- DisplayName: "Google Chrome Elevation Service (GoogleChromeElevationService)"
-  :recommended_StartMode: Disabled
-  # Позволяет Chrome выполнять админские действия.
-- Name: "GoogleUpdaterInternalService152.0.7933.0"
-  :recommended_StartMode: Disabled
-  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
-- Name: "GoogleUpdaterService152.0.7933.0"
-  :recommended_StartMode: Disabled
-  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
 - DisplayName: "Group Policy Client"
   :recommended_StartMode: Auto
   # Применяет локальные политики (в т.ч. твои твики реестра).
@@ -706,57 +697,73 @@
 - DisplayName: "ZeroTier One"
   :recommended_StartMode: Auto
   # ZeroTier
-- DisplayName: "BcastDVRUserService_46e9e"
+- real_name: BcastDVRUserService
   :recommended_StartMode: Disabled
   # Xbox Game Bar / Запись клипов (DVR). Главный пожиратель FPS. Отключать обязательно для игр.
-- DisplayName: "BluetoothUserService_46e9e"
+- real_name: BluetoothUserService
   :recommended_StartMode: Manual
   # Поддержка Bluetooth для сессии пользователя.
-- DisplayName: "CaptureService_46e9e"
+- real_name: CaptureService
   :recommended_StartMode: Manual
   # Захват экрана для UWP. Нужно для стримов (OBS).
-- DisplayName: "cbdhsvc_46e9e"
+- real_name: cbdhsvc
   :recommended_StartMode: Manual
   # Win+V
-- DisplayName: "CDPUserSvc_46e9e"
+- real_name: CDPUserSvc
   :recommended_StartMode: Disabled
   # Connected Devices Platform (шаринг с телефоном).
-- DisplayName: "ConsentUxUserSvc_46e9e"
+- real_name: ConsentUxUserSvc
   :recommended_StartMode: Manual
   # UI подключения Bluetooth/Wi-Fi устройств.
-- DisplayName: "CredentialEnrollmentManagerUserSvc_46e9e"
+- real_name: CredentialEnrollmentManagerUserSvc
   :recommended_StartMode: Disabled
   # Регистрация биометрии/PIN (Windows Hello).
-- DisplayName: "DeviceAssociationBrokerSvc_46e9e"
+- real_name: DeviceAssociationBrokerSvc
   :recommended_StartMode: Manual
   # Сопряжение устройств для UWP. Тот самый UI-попап "Разрешить этому устройству доступ?", когда ты коннектишь новую BT-мышь или флешку.
-- DisplayName: "DevicePickerUserSvc_46e9e"
+- real_name: DevicePickerUserSvc
   :recommended_StartMode: Disabled
   # Выбор Miracast/DLNA устройств.
-- DisplayName: "DevicesFlowUserSvc_46e9e"
+- real_name: DevicesFlowUserSvc
   :recommended_StartMode: Manual
   # UI сопряжения устройств.
-- DisplayName: "MessagingService_46e9e"
+- real_name: MessagingService
   :recommended_StartMode: Disabled
   # SMS/MMS синхронизация.
-- DisplayName: "OneSyncSvc_46e9e"
+- real_name: OneSyncSvc
   :recommended_StartMode: Disabled
   # Синхронизация почты/контактов.
-- DisplayName: "PimIndexMaintenanceSvc_46e9e"
+- real_name: PimIndexMaintenanceSvc
   :recommended_StartMode: Disabled
   # Индексация контактов.
-- DisplayName: "PrintWorkflowUserSvc_46e9e"
+- real_name: PrintWorkflowUserSvc
   :recommended_StartMode: Disabled
   # UWP печать. Современный UWP-диалог печати. Chrome, как Win32-приложение, использует классический winspool.drv
-- DisplayName: "UdkUserSvc_46e9e"
-  :recommended_StartMode: Manual
-  # Служба компонентов оболочки (User Data Key).
-- DisplayName: "UnistoreSvc_46e9e"
+- real_name: UdkUserSvc
+  :recommended_StartMode: Disabled
+  # Служба компонентов оболочки (User Data Key). Подготавливает структурированные данные пользователя и отдает их по API (Windows.ApplicationModel.UserDataAccounts).
+- real_name: UnistoreSvc
   :recommended_StartMode: Disabled
   # Хранилище структурированных данных (контакты/календари).
-- DisplayName: "UserDataSvc_46e9e"
+- real_name: UserDataSvc
   :recommended_StartMode: Disabled
   # Доступ к данным Unistore.
-- DisplayName: "WpnUserService_46e9e"
+- real_name: WpnUserService
   :recommended_StartMode: Manual
   # Пользовательские Push-уведомления (всплывающие тосты).
+- Name: "GoogleChromeElevationService"
+  :recommended_StartMode: Manual
+  # Позволяет Chrome выполнять админские действия.
+- Name: !ruby/regexp /\AGoogleUpdaterInternalService\d+\.0\.\d+\.0\z/
+  :recommended_StartMode: Manual
+  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
+- Name: !ruby/regexp /\AGoogleUpdaterService\d+\.0\.\d+\.0\z/
+  :recommended_StartMode: Manual
+  # Сам браузер имеет встроенный механизм обновления, который срабатывает, когда ты его открываешь (или через его внутренние таски).
+- Name: gupdate
+  :recommended_StartMode: Auto
+- Name: gupdatem
+  :recommended_StartMode: Manual
+- Name: Sense
+  :recommended_StartMode: Manual
+  # Windows Defender Advanced Threat Protection

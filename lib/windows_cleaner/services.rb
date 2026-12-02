@@ -8,12 +8,34 @@ module WindowsCleaner
     class State
 
       class Service
+        attr_reader :hash
         def initialize hash, executor
-          @hash = hash
+          fail if hash.include? "real_name"
+          abort "empty \"PathName\" -- delete \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{hash["Name"]}\\\" from registry and retry" unless hash["PathName"]
           @executor = executor
+          @hash = hash
+          case hash["StartName"]
+          when nil
+            a = hash["Name"][/_[0-9a-e]{5}\z/]
+            fail unless a
+            b = hash["DisplayName"][/_[0-9a-e]{5}\z/]
+            fail unless a == b
+            @real_name = $`
+          when "Manual",
+               "LocalSystem",
+               "localSystem",
+               "NT AUTHORITY\\LocalService",
+               "NT Authority\\LocalService",
+               "NT AUTHORITY\\NetworkService",
+               "NT Authority\\NetworkService"
+            fail if hash["Name"][/_[0-9a-e]{5}\z/]
+            fail if hash["DisplayName"][/_[0-9a-e]{5}\z/]
+          else
+            fail
+          end
         end
         def [](field)
-          @hash.fetch field
+          "real_name" == field ? @real_name : @hash.fetch(field)
         end
         def signature
           require "skjvs"
@@ -78,7 +100,7 @@ module WindowsCleaner
 
         require "yaml"
         known = ::YAML.load_file("known.yaml").each do |entry|
-          abort "bad entry #{entry.inspect}" unless [["DisplayName", :recommended_StartMode], ["PathName", :recommended_StartMode], ["Name", :recommended_StartMode]].include? entry.keys
+          abort "bad entry #{entry.inspect}" unless [["DisplayName", :recommended_StartMode], ["PathName", :recommended_StartMode], ["Name", :recommended_StartMode], ["real_name", :recommended_StartMode]].include? entry.keys
           abort "bad entry #{entry.inspect}" unless %w{ Auto Manual Disabled }.include? entry[:recommended_StartMode]
         end
 
@@ -107,7 +129,7 @@ module WindowsCleaner
           unless known_rule = known.select do |entry|
             entry.all? do |k, v|
               next true unless k.is_a? ::String
-              service[k] == v
+              v === service[k]
             end
           end.assert_one_or_less
             fail "TODO: print about current process dependencies" if service["Dependencies"]
@@ -138,15 +160,17 @@ module WindowsCleaner
       ].each do |services, target_mode|
         report.push "services to be switched to #{target_mode}: #{services.size}"
         services.each do |service|
-          report.push "  Name: #{service["Name"]}, DisplayName: #{service["DisplayName"]}"
-          report.push "    Description: #{service["Description"]}"
+          report.push "  #{service["Name"]} | #{service["DisplayName"]}"
+          # report.push "    Description: #{service["Description"]}"
         end
       end
-      report.push "unknown services (update known.yaml): #{state.unknown.size}"
-      state.unknown.each do |service|
-        report.push "  Name: #{service["Name"]}"
-        report.push "    details: #{service}"
-        report.push "    signature: #{service.signature}"
+      unless state.unknown.empty?
+        report.push "unknown services (update known.yaml): #{state.unknown.size}"
+        state.unknown.each do |service|
+          report.push "  #{service["Name"]} | #{service["DisplayName"]}"
+          report.push "    details: #{service.hash}"
+          report.push "    signature: #{service.signature}"
+        end
       end
 
       [report, state.usage].join("\n")

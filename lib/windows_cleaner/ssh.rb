@@ -21,7 +21,13 @@ module WindowsCleaner
     def execute_powershell cmd
       time = ::Time.now
       execute("powershell -NoProfile -EncodedCommand \"#{
+        (
         ::Base64.strict_encode64 "$ProgressPreference = 'SilentlyContinue'\n#{cmd}".encode ::Encoding::UTF_16LE
+        ).tap do |base_cmd|
+          ::File.open("ps.log.txt", "a") do |file|
+            file.puts base_cmd
+          end
+        end
       }\"").strip.tap do
         log "[PS] took #{::Time.now - time}sec"
       end

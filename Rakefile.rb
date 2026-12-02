@@ -8,5 +8,5 @@ desc "example: rake services'[vasya@192.168.1.111 -i my-mac-to-windows-key]'"
 task :services do |_, args|
   require_relative "lib/windows_cleaner/ssh"
   windows = WindowsCleaner::SSH.new args.extras.assert_one
-  puts windows.services
+  puts windows.services_state.report_long
 end

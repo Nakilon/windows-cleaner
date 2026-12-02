@@ -2,10 +2,9 @@ require "nakicommon/refinements"
 using ::Nakicommon::RefinementArray
 
 module WindowsCleaner
-  module Services
+  class Services
 
     require "json"
-    class State
 
       class Service
         attr_reader :hash
@@ -93,7 +92,6 @@ module WindowsCleaner
       end
       private_constant :Service
 
-      attr_reader :unknown, :to_auto, :to_manual, :to_disabled, :usage
       def initialize executor
         processes_count = executor.execute_powershell "(Get-Process).Count"
         used_ram = executor.execute_powershell "$os = Get-CimInstance Win32_OperatingSystem; [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB, 2).ToString([Globalization.CultureInfo]::InvariantCulture)"
@@ -116,7 +114,7 @@ module WindowsCleaner
             ) | ConvertTo-Json -Depth 100
             [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
           PS
-        )).map{ |_| Service.new _, executor }.tap do |_|
+        )).map{ |_| Service.new _, self }.tap do |_|
           fail if _.map{ |_| _["Name"] }.uniq!
           fail if _.map{ |_| _["DisplayName"] }.uniq!
         end.reject{ |_| "Disabled" == _["StartMode"] }.tap do |enabled_services|
@@ -146,17 +144,13 @@ module WindowsCleaner
         end
       end
 
-    end
-    private_constant :State
-
-    def services
-      report = []
-      state = State.new self
+    def report_long
+      [].tap do |report|
 
       [
-        [state.to_auto, "Auto"],
-        [state.to_manual, "Manual"],
-        [state.to_disabled, "Disabled"],
+          [@to_auto, "Auto"],
+          [@to_manual, "Manual"],
+          [@to_disabled, "Disabled"],
       ].each do |services, target_mode|
         report.push "services to be switched to #{target_mode}: #{services.size}"
         services.each do |service|
@@ -164,22 +158,17 @@ module WindowsCleaner
           # report.push "    Description: #{service["Description"]}"
         end
       end
-      unless state.unknown.empty?
-        report.push "unknown services (update known.yaml): #{state.unknown.size}"
-        state.unknown.each do |service|
+        unless @unknown.empty?
+          report.push "unknown services (update known.yaml): #{@unknown.size}"
+          @unknown.each do |service|
           report.push "  #{service["Name"]} | #{service["DisplayName"]}"
           report.push "    details: #{service.hash}"
           report.push "    signature: #{service.signature}"
+          end
         end
-      end
 
-      [report, state.usage].join("\n")
-    end
-    def services_stop_now
-      # services_state
-    end
-    def services_tweak_StartMode
-      # services_state
+        report.push @usage
+      end
     end
 
   end

@@ -34,7 +34,9 @@ module WindowsCleaner
     end
 
     require_relative "services"
-    include Services
+    def services_state
+      Services.new self
+    end
 
   end
 end

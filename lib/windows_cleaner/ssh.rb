@@ -3,7 +3,9 @@ module WindowsCleaner
 
     def initialize ssh_arg
       @ssh_arg = ssh_arg
-      fail unless "C:\\WINDOWS\\system32\\cmd.exe\r\n" == execute("echo %COMSPEC%")
+      unless "C:\\WINDOWS\\system32\\cmd.exe\r\n" == (comspec = execute "echo %COMSPEC%")
+        fail "default shell isn't CMD but #{comspec.inspect}"
+      end
     end
     private def log str
     end

@@ -54,6 +54,7 @@
   :recommended_StartMode: Manual
   # Если ты поставишь Disabled, ты сломаешь Windows Update (даже ручное нажатие «Проверить обновления» в настройках выдаст ошибку), а также обновление некоторых игр и софта, которые используют системный API для фоновых закачек.
 - DisplayName: "Background Tasks Infrastructure Service"
+  :recommended_StartMode: Auto
   # Core. Инфраструктура фоновых задач. Системный компонент.
 - DisplayName: "Bluetooth Audio Gateway Service"
   :recommended_StartMode: Manual
@@ -404,10 +405,10 @@
   # Ядро авторизации и баз SAM, хэшей паролей.
 - DisplayName: "Smart Card"
   :recommended_StartMode: Disabled
-  Поддержка считывателей смарт-карт.
+  # Поддержка считывателей смарт-карт.
 - DisplayName: "Smart Card Device Enumeration Service"
   :recommended_StartMode: Disabled
-  Перечисление смарт-карт.
+  # Перечисление смарт-карт.
 - DisplayName: "Task Scheduler"
   :recommended_StartMode: Auto
   # Планировщик задач. Половина системных служб и драйверов запускается через него.
@@ -473,9 +474,9 @@
   # Обнаружение UPnP устройств в сети. Мультикаст-протокол для поиска UPnP/DLNA устройств в локалке (Smart TV, медиа-серверы, сетевые принтеры, роутеры). Если ты не стримишь медиа с ПК на телевизор по DLNA, отключай.
 - DisplayName: "OpenSSH SSH Server"
   :recommended_StartMode: Auto
-  SSH
+  # SSH
 - DisplayName: "Secure Socket Tunneling Protocol Service"
-  :recommended_StartMode: Manual Disabled
+  :recommended_StartMode: Disabled
   # Проприетарный VPN-протокол Microsoft поверх SSL (порт 443). Легаси. В современном энтерпрайзе используют WireGuard, OpenVPN или IKEv2. Если твоя удаленка не требует специфично SSTP (что вряд ли), отключай.
 - DisplayName: "State Repository Service"
   :recommended_StartMode: Manual

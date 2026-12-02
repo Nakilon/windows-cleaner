@@ -71,13 +71,22 @@ module WindowsCleaner
       end
       private_constant :Service
 
-      # TODO: do we really need @services?
-      attr_reader :unknown, :to_manual, :to_disabled
+      attr_reader :unknown, :to_auto, :to_manual, :to_disabled, :usage
       def initialize executor
-        @process_count = executor.execute_powershell "(Get-Process).Count"
-        @used_ram = executor.execute_powershell "$os = Get-CimInstance Win32_OperatingSystem; [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB, 2).ToString([Globalization.CultureInfo]::InvariantCulture)"
+        processes_count = executor.execute_powershell "(Get-Process).Count"
+        used_ram = executor.execute_powershell "$os = Get-CimInstance Win32_OperatingSystem; [math]::Round(($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB, 2).ToString([Globalization.CultureInfo]::InvariantCulture)"
 
-        @services = ::JSON.parse(Base64.strict_decode64(
+        require "yaml"
+        known = ::YAML.load_file("known.yaml").each do |entry|
+          abort "bad entry #{entry.inspect}" unless [["DisplayName", :recommended_StartMode], ["PathName", :recommended_StartMode], ["Name", :recommended_StartMode]].include? entry.keys
+          abort "bad entry #{entry.inspect}" unless %w{ Auto Manual Disabled }.include? entry[:recommended_StartMode]
+        end
+
+        @unknown = []
+        @to_auto = []
+        @to_manual = []
+        @to_disabled = []
+        ::JSON.parse(Base64.strict_decode64(
           executor.execute_powershell(<<~PS).gsub(/\s+/, "")
             $json = @(
               Get-CimInstance Win32_Service |
@@ -88,43 +97,31 @@ module WindowsCleaner
         )).map{ |_| Service.new _, executor }.tap do |_|
           fail if _.map{ |_| _["Name"] }.uniq!
           fail if _.map{ |_| _["DisplayName"] }.uniq!
-        end.reject{ |_| "Disabled" == _["StartMode"] }
-
-        require "yaml"
-        known = ::YAML.load_file "known.yaml"
-        @unknown = []
-        @to_manual = []
-        @to_disabled = []
-        @services.each do |service|
-          if known_rule = known.select do |entry|
+        end.reject{ |_| "Disabled" == _["StartMode"] }.tap do |enabled_services|
+          @usage = "running services: %s, processes: %s, used RAM: %s GB" % [
+            enabled_services.count{ |_| "Running" == _["State"] },
+            processes_count,
+            used_ram,
+          ]
+        end.each do |service|
+          unless known_rule = known.select do |entry|
             entry.all? do |k, v|
               next true unless k.is_a? ::String
               service[k] == v
             end
           end.assert_one_or_less
-            next unless known_rule[:recommended_StartMode]
-            next if known_rule[:recommended_StartMode] == service["StartMode"]
-            next @to_disabled.push service if "Disabled" == known_rule[:recommended_StartMode]
-            case [known_rule[:recommended_StartMode], service["StartMode"]]
-            when ["Manual", "Auto"]
-              @to_manual.push service
-            else
-              binding.irb
-            end
-          else
             fail "TODO: print about current process dependencies" if service["Dependencies"]
             fail "TODO: print about current process dependencies" if service["DependentServices"]
             @unknown.push service
+          else
+            next if known_rule[:recommended_StartMode] == service["StartMode"]
+            {
+              "Auto" => @to_auto,
+              "Manual" => @to_manual,
+              "Disabled" => @to_disabled,
+            }.fetch(known_rule[:recommended_StartMode]).push service
           end
         end
-      end
-
-      def usage
-        "running services: %s, processes: %s, used RAM: %s GB" % [
-          @services.count{ |_| "Running" == _["State"] },
-          @process_count,
-          @used_ram,
-        ]
       end
 
     end
@@ -134,24 +131,18 @@ module WindowsCleaner
       report = []
       state = State.new self
 
-      unless state.to_manual.empty?
-        report.push "services to be switched to Manual: #{state.to_manual.size}"
+      [
+        [state.to_auto, "Auto"],
+        [state.to_manual, "Manual"],
+        [state.to_disabled, "Disabled"],
+      ].each do |services, target_mode|
+        report.push "services to be switched to #{target_mode}: #{services.size}"
+        services.each do |service|
+          report.push "  Name: #{service["Name"]}, DisplayName: #{service["DisplayName"]}"
+          report.push "    Description: #{service["Description"]}"
+        end
       end
-      state.to_manual.each do |service|
-        report.push "  Name: #{service["Name"]}, DisplayName: #{service["DisplayName"]}"
-        report.push "    Description: #{service["Description"]}"
-      end
-      unless state.to_disabled.empty?
-        report.push "services to be switched to Disabled: #{state.to_disabled.size}"
-      end
-      state.to_disabled.each do |service|
-        report.push "  Name: #{service["Name"]}, DisplayName: #{service["DisplayName"]}"
-        report.push "    Description: #{service["Description"]}"
-      end
-
-      unless state.unknown.empty?
-        report.push "unknown services (update known.yaml): #{state.unknown.size}"
-      end
+      report.push "unknown services (update known.yaml): #{state.unknown.size}"
       state.unknown.each do |service|
         report.push "  Name: #{service["Name"]}"
         report.push "    details: #{service}"

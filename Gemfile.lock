@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/nakilon/nakicommon.git
-  revision: 020c60e57f6b0d68dcab88ffbb313eb9f82d8c99
+  revision: 4d254ce75750335fe4d387cad3eb0d05f95f3acc
   specs:
     nakicommon (0.0.0)
 

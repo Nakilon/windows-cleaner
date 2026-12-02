@@ -15,20 +15,34 @@ module WindowsCleaner
     private def execute cmd
       cmd = ["ssh", *@ssh_arg.split, cmd]
       log "[SSH] #{cmd}\n"
-      self.sh_output(*cmd)
+      self.sh_output_popen3(*cmd)[0]
     end
     require "base64"
+    PSError = ::Class.new RuntimeError
     def execute_powershell cmd
       time = ::Time.now
-      execute("powershell -NoProfile -EncodedCommand \"#{
+      cmd_to_execute = "powershell -NoProfile -EncodedCommand \"#{
+        # (c) Qwen
         (
-        ::Base64.strict_encode64 "$ProgressPreference = 'SilentlyContinue'\n#{cmd}".encode ::Encoding::UTF_16LE
-        ).tap do |base_cmd|
+          ::Base64.strict_encode64 <<~PS.encode ::Encoding::UTF_16LE
+            $ProgressPreference = 'SilentlyContinue'
+            $ErrorActionPreference = 'Stop'
+            try {
+              #{cmd}
+            } catch {
+              [Console]::Error.WriteLine($_.FullyQualifiedErrorId)
+              [Console]::Error.WriteLine($_.Exception.GetType().FullName)
+              [Console]::Error.WriteLine($_.Exception.Message)
+              exit 1
+            }
+          PS
+        ).tap do |base64_cmd|
           ::File.open("ps.log.txt", "a") do |file|
-            file.puts base_cmd
+            file.puts base64_cmd
           end
         end
-      }\"").strip.tap do
+      }\""
+      execute(cmd_to_execute).strip.tap do
         log "[PS] took #{::Time.now - time}sec"
       end
     end

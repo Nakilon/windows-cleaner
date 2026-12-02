@@ -6,18 +6,20 @@ module WindowsCleaner
 
     require "json"
 
-      class Service
-        attr_reader :hash
+    class Service
+
+        attr_reader :data
         def initialize hash, executor
           fail if hash.include? "real_name"
-          abort "empty \"PathName\" -- delete \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{hash["Name"]}\\\" from registry and retry" unless hash["PathName"]
+          fail hash["Name"].inspect if hash["Name"][/[^a-z0-9_. ]/i]
+          abort "empty \"PathName\" -- run \"sc.exe delete #{hash["Name"]}\" or delete \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{hash["Name"]}\\\" from registry and retry (escape whitespace in both)" unless hash["PathName"]
           @executor = executor
-          @hash = hash
+          @data = hash
           case hash["StartName"]
           when nil
-            a = hash["Name"][/_[0-9a-e]{5}\z/]
+            a = hash["Name"][/_[0-9a-f]{5}\z/]
             fail unless a
-            b = hash["DisplayName"][/_[0-9a-e]{5}\z/]
+            b = hash["DisplayName"][/_[0-9a-f]{5}\z/]
             fail unless a == b
             @real_name = $`
           when "Manual",
@@ -27,15 +29,17 @@ module WindowsCleaner
                "NT Authority\\LocalService",
                "NT AUTHORITY\\NetworkService",
                "NT Authority\\NetworkService"
-            fail if hash["Name"][/_[0-9a-e]{5}\z/]
-            fail if hash["DisplayName"][/_[0-9a-e]{5}\z/]
+            fail if hash["Name"][/_[0-9a-f]{5}\z/]
+            fail if hash["DisplayName"][/_[0-9a-f]{5}\z/]
           else
             fail
           end
         end
+
         def [](field)
-          "real_name" == field ? @real_name : @hash.fetch(field)
+          "real_name" == field ? @real_name : @data.fetch(field)
         end
+
         def signature
           require "skjvs"
           store = ::SKJVS::OneFile.new "AuthenticodeSignature.jsonl"
@@ -44,6 +48,10 @@ module WindowsCleaner
             ::JSON.parse(
               @executor.execute_powershell <<~PS
                 # (c) Qwen
+
+                # TODO: (Get-ItemProperty $regParams).ServiceDll может быть null, и ExpandEnvironmentVariables($null) бросит исключение. Проверяй наличие свойства.
+                # TODO: ImagePath из реестра часто содержит %SystemRoot% или \SystemRoot\ — ты его не разворачиваешь, и Test-Path упадёт. Проще вообще не ходить в ImagePath: PathName из WMI уже развёрнут, бери его, а из реестра только Parameters\ServiceDll.
+                # TODO: JSON подписи гоняешь без Base64, в отличие от основного дампа — словишь проблемы с кодировкой на не-ASCII.subject.
 
                 $svc = #{self["Name"].inspect}
                 $regBase = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\$svc"
@@ -89,7 +97,46 @@ module WindowsCleaner
             end
           end
         end
+
+      # @author Qwen
+      def enforce startup_type, target_mode
+        name = self["Name"].gsub "'", "''"
+        unless @real_name
+          begin
+            @executor.execute_powershell <<~PS
+              Set-Service -Name '#{name}' -StartupType #{startup_type}
+            PS
+          rescue ::Nakicommon::Rake::SHException
+            raise unless $!.stderr.end_with? ": Access is denied\r\n"
+            @executor.execute_powershell <<~PS
+              $RegPath = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{@real_name}"
+              Set-ItemProperty -Path $RegPath -Name 'Start' -Value #{target_mode} -Type DWord
+            PS
+          end
+        else
+          @executor.execute_powershell <<~PS
+            $RegPath = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{@real_name}"
+            Set-ItemProperty -Path $RegPath -Name "Start" -Value #{target_mode} -Type DWord
+          PS
+          @executor.execute_powershell <<~PS if 4 == target_mode
+            $RegPath = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\#{@real_name}"
+            Set-ItemProperty -Path $RegPath -Name "UserServiceFlags" -Value 0 -Type DWord
+          PS
+        end
+        return unless 4 == target_mode
+        return if "Stopped" == data["State"]
+        begin
+          @executor.execute_powershell <<~PS
+            Stop-Service -Name '#{name}' -Force
+          PS
+        rescue ::Nakicommon::Rake::SHException
+          raise unless $!.stderr.end_with? ": Cannot open WinHttpAutoProxySvc service on computer '.'.\r\n"
+          # Cannot open здесь означает, что упал именно OpenService — SCM не дал ручку на сервис с правом SERVICE_STOP. Это вопрос DACL сервиса/токена, а не того, что он остановлен. То есть даже с правами админа через SSH этот конкретный сервис открыть для управления не удаётся. Такое бывает у сетевых/защищённых служб.
+          ::STDERR.puts "can't stop #{name}"
+        end
       end
+
+    end
       private_constant :Service
 
       def initialize executor
@@ -110,7 +157,7 @@ module WindowsCleaner
           executor.execute_powershell(<<~PS).gsub(/\s+/, "")
             $json = @(
               Get-CimInstance Win32_Service |
-              Select-Object Name, DisplayName, State, StartMode, DelayedAutoStart, StartName, PathName, Description, Dependencies, DependentServices
+              Select-Object Name, DisplayName, State, StartMode, DelayedAutoStart, StartName, PathName, Description
             ) | ConvertTo-Json -Depth 100
             [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
           PS
@@ -119,7 +166,7 @@ module WindowsCleaner
           fail if _.map{ |_| _["Name"] }.uniq!
           fail if _.map{ |_| _["DisplayName"] }.uniq!
       end.filter_map do |_|
-        Service.new _, self unless "Disabled" == _["StartMode"]
+        Service.new _, executor unless "Disabled" == _["StartMode"]
       end.tap do |enabled_services|
           @usage = "running services: %s, processes: %s, used RAM: %s GB" % [
             enabled_services.count{ |_| "Running" == _["State"] },
@@ -133,8 +180,6 @@ module WindowsCleaner
               v === service[k]
             end
           end.assert_one_or_less
-            fail "TODO: print about current process dependencies" if service["Dependencies"]
-            fail "TODO: print about current process dependencies" if service["DependentServices"]
             @unknown.push service
           else
             next if known_rule[:recommended_StartMode] == service["StartMode"]
@@ -144,7 +189,9 @@ module WindowsCleaner
               "Disabled" => @to_disabled,
             }.fetch(known_rule[:recommended_StartMode]).push service
           end
-        end
+
+      end
+
       end
 
     def report_short
@@ -179,12 +226,24 @@ module WindowsCleaner
           report.push "unknown services (update known.yaml): #{@unknown.size}"
           @unknown.each do |service|
           report.push "  #{service["Name"]} | #{service["DisplayName"]}"
-          report.push "    details: #{service.hash}"
+          report.push "    details: #{service.data}"
           report.push "    signature: #{service.signature}"
           end
         end
 
         report.push @usage
+      end
+    end
+
+    def cleanup
+      [
+        [@to_auto, "Automatic", 2],
+        [@to_manual, "Manual", 3],
+        [@to_disabled, "Disabled", 4],
+      ].each do |services, startup_type, target_mode|
+        services.each do |service|
+          service.enforce startup_type, target_mode
+        end
       end
     end
 

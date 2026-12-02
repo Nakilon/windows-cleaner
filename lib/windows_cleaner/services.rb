@@ -114,10 +114,13 @@ module WindowsCleaner
             ) | ConvertTo-Json -Depth 100
             [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
           PS
-        )).map{ |_| Service.new _, self }.tap do |_|
+        )).tap do |_|
+        ::File.write "Win32_Service.#{::Time.now.to_i}.json", ::JSON.pretty_generate(_)
           fail if _.map{ |_| _["Name"] }.uniq!
           fail if _.map{ |_| _["DisplayName"] }.uniq!
-        end.reject{ |_| "Disabled" == _["StartMode"] }.tap do |enabled_services|
+      end.filter_map do |_|
+        Service.new _, self unless "Disabled" == _["StartMode"]
+      end.tap do |enabled_services|
           @usage = "running services: %s, processes: %s, used RAM: %s GB" % [
             enabled_services.count{ |_| "Running" == _["State"] },
             processes_count,
@@ -143,6 +146,20 @@ module WindowsCleaner
           end
         end
       end
+
+    def report_short
+      [].tap do |report|
+        [
+          [@to_auto, "Auto"],
+          [@to_manual, "Manual"],
+          [@to_disabled, "Disabled"],
+        ].each do |services, target_mode|
+          report.push "services to be switched to #{target_mode}: #{services.size}"
+        end
+        report.push "unknown services (update known.yaml): #{@unknown.size}" unless @unknown.empty?
+        report.push @usage
+      end
+    end
 
     def report_long
       [].tap do |report|

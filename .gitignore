@@ -1,2 +1,4 @@
 /key/
 /AuthenticodeSignature.jsonl
+/Win32_Service.*.json
+/ps.log.txt

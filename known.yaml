@@ -66,8 +66,8 @@
   :recommended_StartMode: Manual
   # Служба поддержки Bluetooth.
 - DisplayName: "Capability Access Manager Service"
-  :recommended_StartMode: Disabled
-  # Можно отключить, если не используешь веб-камеру/микрофон в Minecraft для голосового чата.
+  :recommended_StartMode: Manual
+  # Без этого отрубится микрофон.
 - DisplayName: "Connected Devices Platform Service"
   :recommended_StartMode: Disabled
   # Connected Devices Platform. Синхронизация буфера обмена и уведомлений с телефоном.
@@ -488,8 +488,8 @@
   :recommended_StartMode: Disabled
   # Провайдер для VSS (Volume Shadow Copy). Это API, позволяющее делать снапшоты занятых файлов. Используется системным восстановлением, бэкапами (Veeam, Macrium) и, к сожалению, некоторыми шифровальщиками. Если не делаешь бэкапы средствами Windows — отключай.
 - DisplayName: "SysMain"
-  :recommended_StartMode: Disabled
-  # Superfetch. Предзагрузка в RAM. На SSD не нужно, вызывает скачки DPC Latency.
+  :recommended_StartMode: Auto
+  # Предзагрузка в RAM. SysMain содержит не только Superfetch, но и Memory Compression (сжатие памяти) и Memory Deduplication. Отключение сервиса полностью убивает эти функции.
 - DisplayName: "System Events Broker"
   :recommended_StartMode: Auto
   # Критично: Брокер системных событий для фоновых WinRT задач.
